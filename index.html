@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <title>Petal &amp; Form | Beauty and Wellness Analytics</title>
+  <style>
+    :root {
+      --ink: #202a27; --muted: #78827d; --line: #e8e9e3; --paper: #fff;
+      --canvas: #f5f4f0; --green: #376d57; --green-dark: #28523f;
+      --green-light: #eaf2eb; --red: #a6503e; --red-light: #faeee9;
+      --gold: #8a6c35; --gold-light: #f7f1e4;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #376d574d; outline-offset: 2px; }
+    .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+    aside { position: sticky; top: 0; height: 100vh; padding: 25px 16px; background: #fcfcf9; border-right: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 7px; margin-bottom: 30px; }
+    .brand-mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 12px; background: var(--green); color: white; font: 22px Georgia, serif; }
+    .brand-name { font: 17px Georgia, serif; }
+    .brand-caption { margin-top: 3px; color: var(--muted); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+    .nav-title { padding: 0 10px; margin: 0 0 9px; color: #a0a7a1; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .nav { display: grid; gap: 4px; }
+    .nav button { width: 100%; padding: 11px 10px; border: 0; border-radius: 8px; background: transparent; color: #68736c; text-align: left; font-size: 12px; }
+    .nav button:hover, .nav button.active { background: var(--green-light); color: var(--green-dark); }
+    .nav button.active { font-weight: 700; }
+    .privacy { position: absolute; right: 15px; bottom: 20px; left: 15px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+    .privacy strong { font-size: 11px; }
+    .privacy p { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    main { min-width: 0; padding: 25px clamp(16px, 4vw, 48px) 42px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 27px; color: var(--muted); font-size: 11px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .status { padding: 7px 10px; border: 1px solid var(--line); border-radius: 20px; background: white; color: #758079; font-size: 10px; }
+    .status.ready { color: var(--green-dark); background: var(--green-light); border-color: #dce8dd; }
+    .heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 17px; }
+    .eyebrow { margin-bottom: 7px; color: var(--green); font-size: 10px; font-weight: 750; letter-spacing: 1.4px; text-transform: uppercase; }
+    h1 { margin: 0; font: 500 clamp(26px, 3vw, 35px) Georgia, serif; letter-spacing: -.5px; }
+    .subtitle { max-width: 700px; margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .notice { margin: 0 0 15px; padding: 11px 13px; border: 1px solid #dfe8df; border-radius: 9px; background: #f2f7f1; color: #526a55; font-size: 10px; line-height: 1.55; }
+    .notice strong { color: #36583c; }
+    .card { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); box-shadow: 0 5px 20px #25302908; }
+    .card h2 { margin: 0; font-size: 13px; }
+    .card-intro { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .ingest { margin-bottom: 15px; }
+    .ingest-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .upload-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 14px; }
+    .file-label, .secondary-button, .primary-button {
+      display: inline-flex; min-height: 36px; align-items: center; justify-content: center; padding: 0 12px;
+      border: 1px solid var(--line); border-radius: 7px; background: white; color: #4f5d53; font-size: 10px; font-weight: 650;
+    }
+    .file-label { border-color: var(--green); background: var(--green); color: white; }
+    .file-label:hover, .primary-button:hover { background: var(--green-dark); }
+    .primary-button { border-color: var(--green); background: var(--green); color: white; }
+    .secondary-button:hover { background: #f7f8f5; }
+    input[type=file] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+    .mapping { display: none; grid-template-columns: repeat(5, minmax(105px, 1fr)); gap: 9px; margin-top: 13px; }
+    .mapping.visible { display: grid; }
+    .mapping label { display: grid; gap: 5px; color: #68736c; font-size: 10px; }
+    .mapping select, .date-input, .filter-input { min-width: 0; min-height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: white; color: #344139; font-size: 10px; }
+    .import-message { margin-top: 9px; color: #6d786f; font-size: 10px; line-height: 1.5; }
+    .import-message.error { color: var(--red); }
+    .import-message.success { color: var(--green-dark); }
+    .data-actions { display: flex; align-items: center; gap: 8px; }
+    .data-actions button:disabled, .secondary-button:disabled { cursor: not-allowed; opacity: .45; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-bottom: 14px; }
+    .metric { padding: 15px; }
+    .metric-label { color: var(--muted); font-size: 10px; }
+    .metric-value { margin-top: 10px; font: 26px Georgia, serif; }
+    .metric-detail { margin-top: 4px; color: #929a94; font-size: 9px; }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(250px, .85fr); gap: 14px; margin-bottom: 14px; }
+    .grid-bottom { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(235px, .8fr); gap: 14px; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .chart { margin-top: 14px; }
+    .chart svg { display: block; width: 100%; height: auto; }
+    .table-wrap { overflow: auto; margin: 12px -2px 0; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; text-align: left; }
+    th { padding: 9px 8px; border-bottom: 1px solid var(--line); color: #929a94; font-size: 9px; font-weight: 650; text-transform: uppercase; }
+    td { padding: 10px 8px; border-bottom: 1px solid #f0f1ec; color: #58645d; font-size: 10px; }
+    tr:last-child td { border-bottom: 0; }
+    .empty { padding: 24px; color: #8a948d; text-align: center; white-space: normal; font-size: 11px; line-height: 1.6; }
+    .badge { display: inline-flex; padding: 4px 7px; border-radius: 16px; background: #f0f3ef; color: #5b6b5f; font-size: 9px; }
+    .badge.churn { background: var(--red-light); color: var(--red); }
+    .badge.retained { background: var(--green-light); color: var(--green-dark); }
+    .table-tools { display: flex; flex-wrap: wrap; gap: 7px; }
+    .filter-input { width: 145px; }
+    .quality-list, .check-list { display: grid; gap: 9px; margin-top: 12px; }
+    .quality-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #f0f1ec; color: #6c776f; font-size: 10px; }
+    .quality-row:last-child { border-bottom: 0; }
+    .quality-row strong { color: #3d5143; text-align: right; }
+    .muted-box { padding: 11px; border-radius: 8px; background: #f5f7f3; color: #748078; font-size: 10px; line-height: 1.55; }
+    .form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .form-row label { display: flex; align-items: center; gap: 7px; color: #6d786f; font-size: 10px; }
+    .chart-legend { display: flex; gap: 12px; margin-top: 8px; color: #8a948d; font-size: 9px; }
+    .legend-swatch { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; background: #73977c; vertical-align: -1px; }
+    .footer { margin-top: 17px; color: #929a94; font-size: 9px; text-align: center; }
+    @media (max-width: 1000px) { .metric-grid { grid-template-columns: repeat(2, 1fr); } .grid-2, .grid-bottom { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 700px) {
+      .shell { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; padding: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { margin: 0 0 10px; }
+      .nav-title, .privacy { display: none; }
+      .nav { display: flex; overflow: auto; }
+      .nav button { width: auto; flex: 0 0 auto; padding: 9px; font-size: 10px; }
+      main { padding: 16px 13px 30px; }
+      .topbar { margin-bottom: 19px; }
+      .heading { align-items: flex-start; }
+      .mapping { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ingest-head { flex-direction: column; }
+      .card { padding: 14px; }
+    }
+    @media (max-width: 390px) { .metric-grid { gap: 7px; } .metric { padding: 11px; } .metric-value { font-size: 22px; } .status { font-size: 9px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside aria-label="Project navigation">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">p</div><div><div class="brand-name">Petal &amp; Form</div><div class="brand-caption">Customer analytics</div></div></div>
+      <p class="nav-title">Project</p>
+      <nav class="nav">
+        <button class="active" data-view="overview">Overview</button>
+        <button data-view="customers">Customer features</button>
+        <button data-view="demand">Sales trends</button>
+        <button data-view="methods">Methods &amp; quality</button>
+      </nav>
+      <div class="privacy"><strong>Private by design</strong><p>CSV processing runs in this browser tab. Your file is not sent to a server or saved after you close the page.</p></div>
+    </aside>
+    <main>
+      <div class="topbar"><span>Beauty &amp; wellness / Retention and demand analysis</span><div class="topbar-right"><span class="status" id="app-status">No data loaded</span></div></div>
+      <header class="heading">
+        <div><div class="eyebrow">Data science project</div><h1 id="page-title">Customer retention &amp; demand</h1><p class="subtitle" id="page-subtitle">Import your transaction history to clean, analyze, and build customer-level churn features from actual data.</p></div>
+      </header>
+      <div class="notice" id="data-disclosure"><strong>Sample data is loaded.</strong> Generated example records are available to explore the workflow. They are not real customer or company results. Import your authorized transaction data to replace them.</div>
+
+      <section class="card ingest" aria-labelledby="import-title">
+        <div class="ingest-head"><div><h2 id="import-title">1. Import transaction data</h2><p class="card-intro">CSV stays in your browser. Required: a customer identifier, transaction date, and transaction amount. Category and transaction ID are optional. Duplicate removal requires a transaction ID.</p></div>
+          <div class="data-actions"><button class="secondary-button" id="template-button" type="button">Download header template</button><button class="secondary-button" id="clear-button" type="button" disabled>Clear data</button></div>
+        </div>
+        <div class="upload-controls">
+          <label class="file-label" for="file-input">Choose transaction CSV</label>
+          <input id="file-input" type="file" accept=".csv,text/csv">
+          <button class="secondary-button" id="sample-button" type="button">Reload sample dataset</button>
+          <span class="card-intro" id="file-name">No file selected</span>
+        </div>
+        <div class="mapping" id="mapping"></div>
+        <div class="form-row" id="analysis-controls" hidden>
+          <label for="cutoff-date">Churn cohort cutoff
+            <input class="date-input" id="cutoff-date" type="date">
+          </label>
+          <button class="primary-button" id="analyze-button" type="button">Analyze data</button>
+        </div>
+        <div class="import-message" id="import-message" role="status">Expected columns can be mapped after selecting a CSV. Dates should use YYYY-MM-DD or DD/MM/YYYY format; amount values should be numeric.</div>
+      </section>
+
+      <section class="view active" id="view-overview" aria-label="Overview">
+        <div class="metric-grid" id="metric-grid"></div>
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head"><div><h2>90-day customer retention</h2><p class="card-intro" id="cohort-description">Requires a cutoff date with a complete 90-day follow-up window.</p></div><span class="status" id="cohort-status">Awaiting data</span></div>
+            <div class="chart" id="retention-chart"></div>
+            <div class="chart-legend"><span><i class="legend-swatch"></i>Observed customer count</span></div>
+          </article>
+          <article class="card">
+            <h2>Data quality report</h2><p class="card-intro">Import validation and cleaning summary</p>
+            <div class="quality-list" id="quality-list"><div class="empty">Import a CSV to inspect its data quality.</div></div>
+          </article>
+        </div>
+        <div class="grid-bottom">
+          <article class="card">
+            <div class="card-head"><div><h2>Customer cohort</h2><p class="card-intro">Customers active in the 90 days before cutoff; features use pre-cutoff transactions only.</p></div><div class="table-tools"><input class="filter-input" id="overview-search" type="search" placeholder="Find customer" aria-label="Search customers"><select class="filter-input" id="overview-label" aria-label="Filter retention outcome"><option value="all">All outcomes</option><option value="churn">Churned</option><option value="retained">Retained</option><option value="unknown">Outcome unavailable</option></select></div></div>
+            <div class="table-wrap" id="overview-table"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><div><h2>Observed churn model</h2><p class="card-intro">Logistic regression trained on this imported cohort, when data is sufficient.</p></div></div>
+            <div class="quality-list" id="model-results"><div class="empty">Import data and select an observable cutoff to fit and evaluate a model.</div></div>
+            <p class="card-intro" style="margin-top:10px">Any holdout metrics are exploratory random-split results, not evidence of future performance. Validate on later time periods before deployment.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-customers" aria-label="Customer features">
+        <div class="grid-bottom">
+          <article class="card">
+            <div class="card-head"><div><h2>Engineered customer features</h2><p class="card-intro">RFM features use the 90-day lookback before cutoff; target uses the following 90 days.</p></div><button class="secondary-button" id="export-features" type="button" disabled>Export features CSV</button></div>
+            <div class="table-wrap" id="features-table"></div>
+          </article>
+          <article class="card">
+            <h2>Feature definitions</h2>
+            <div class="quality-list">
+              <div class="quality-row"><span>Recency</span><strong>Days since last pre-cutoff purchase</strong></div>
+              <div class="quality-row"><span>Frequency</span><strong>Transactions in the 90-day lookback</strong></div>
+              <div class="quality-row"><span>Monetary</span><strong>Spend in the 90-day lookback</strong></div>
+              <div class="quality-row"><span>Churn label</span><strong>No transaction in next 90 days</strong></div>
+            </div>
+            <p class="muted-box" style="margin-top:12px">Only customers with a full 90 days of follow-up receive an observed churn label. Customers without sufficient follow-up remain unlabeled, not automatically classified as retained.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-demand" aria-label="Sales trends">
+        <div class="grid-2">
+          <article class="card">
+            <h2>Weekly revenue from imported transactions</h2><p class="card-intro">Observed revenue by calendar week. No future forecast is fabricated.</p>
+            <div class="chart" id="sales-chart"></div>
+          </article>
+          <article class="card">
+            <h2>Revenue by category</h2><p class="card-intro">Calculated from the optional category column in your CSV.</p>
+            <div class="table-wrap" id="category-table"></div>
+          </article>
+        </div>
+        <article class="card">
+          <div class="card-head"><div><h2>Weekly sales detail</h2><p class="card-intro">Actual totals from the currently imported file.</p></div></div>
+          <div class="table-wrap" id="weekly-table"></div>
+        </article>
+      </section>
+
+      <section class="view" id="view-methods" aria-label="Methods and quality">
+        <div class="grid-2">
+          <article class="card">
+            <h2>Analysis methodology</h2>
+            <div class="quality-list">
+              <div class="quality-row"><span>Cleaning</span><strong>Validate required fields; report excluded rows and exact duplicates.</strong></div>
+              <div class="quality-row"><span>Churn population</span><strong>Customers with a purchase in the 90 days before cutoff.</strong></div>
+              <div class="quality-row"><span>Outcome</span><strong>No purchase in the 90 days after cutoff; only with complete follow-up.</strong></div>
+              <div class="quality-row"><span>Model</span><strong>Regularized logistic regression on recency, frequency, and spend.</strong></div>
+              <div class="quality-row"><span>Evaluation</span><strong>Stratified random holdout for exploration; temporal validation still required.</strong></div>
+              <div class="quality-row"><span>Scores</span><strong>Fitted probabilities are in-sample, not deployment-ready predictions.</strong></div>
+            </div>
+          </article>
+          <article class="card">
+            <h2>Data limitations &amp; next steps</h2>
+            <div class="check-list">
+              <p class="muted-box">Transaction data alone does not include website engagement, bookings, offer exposure, or customer preferences. Add these only with clear data definitions and appropriate consent.</p>
+              <p class="muted-box">Churn is operationalized as 90-day purchase inactivity. Choose the cutoff to ensure complete observation and avoid using future information as a feature.</p>
+              <p class="muted-box">The trained model and metrics are computed only from your current file. Before business use, compare to baselines, test on later periods, check calibration and subgroup performance, and run a controlled impact test.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+      <footer class="footer">All calculations use the currently selected CSV in this browser session. Clear data or close this tab to remove it.</footer>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+    const DAY_MS = 86400000;
+    const LOOKBACK_DAYS = 90;
+    const FOLLOWUP_DAYS = 90;
+    const FEATURE_COLUMNS = ["customer_id", "recency_days", "frequency_90d", "monetary_90d", "churn_90d", "churn_probability_in_sample"];
+    let importedRows = [];
+    let analysisRows = [];
+    let sourceHeaders = [];
+    let pendingCsvRows = [];
+    let importStats = { total: 0, accepted: 0, invalid: 0, duplicates: 0, missing: 0 };
+    let hasCategory = false;
+    let analysisComplete = false;
+    let dataSource = "sample";
+
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    })[char]);
+    const formatNumber = (value, digits = 0) => Number(value).toLocaleString("en-IN", {
+      maximumFractionDigits: digits, minimumFractionDigits: digits
+    });
+    const formatMoney = (value) => `₹${formatNumber(value, 2)}`;
+    const dateString = (date) => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+    const addDays = (date, days) => new Date(date.getTime() + days * DAY_MS);
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let quoted = false;
+      for (let index = 0; index < text.length; index += 1) {
+        const char = text[index];
+        if (quoted) {
+          if (char === '"' && text[index + 1] === '"') { field += '"'; index += 1; }
+          else if (char === '"') quoted = false;
+          else field += char;
+        } else if (char === '"' && field.length === 0) quoted = true;
+        else if (char === ",") { row.push(field); field = ""; }
+        else if (char === "\n" || char === "\r") {
+          if (char === "\r" && text[index + 1] === "\n") index += 1;
+          row.push(field);
+          if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+          row = [];
+          field = "";
+        } else field += char;
+      }
+      if (quoted) throw new Error("CSV contains an unclosed quoted field.");
+      row.push(field);
+      if (row.some((cell) => cell.trim() !== "")) rows.push(row);
+      if (rows.length < 2) throw new Error("CSV must include a header row and at least one data row.");
+      const headers = rows[0].map((header, index) => (index === 0 ? header.replace(/^\uFEFF/, "") : header).trim());
+      if (headers.some((header) => !header)) throw new Error("Every CSV column must have a header.");
+      if (new Set(headers.map((header) => header.toLowerCase())).size !== headers.length) throw new Error("CSV column headers must be unique.");
+      return { headers, rows: rows.slice(1).map((cells) => headers.map((_, index) => (cells[index] || "").trim())) };
+    }
+
+    function parseDate(value) {
+      const trimmed = value.trim();
+      let match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(trimmed);
+      if (match) {
+        const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+        if (date.getUTCFullYear() === Number(match[1]) && date.getUTCMonth() === Number(match[2]) - 1 && date.getUTCDate() === Number(match[3])) return date;
+        return null;
+      }
+      match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmed);
+      if (match) {
+        const date = new Date(Date.UTC(Number(match[3]), Number(match[2]) - 1, Number(match[1])));
+        if (date.getUTCFullYear() === Number(match[3]) && date.getUTCMonth() === Number(match[2]) - 1 && date.getUTCDate() === Number(match[1])) return date;
+        return null;
+      }
+      return null;
+    }
+
+    function parseAmount(value) {
+      const normalized = value.replace(/[₹$£€,\s]/g, "").trim();
+      if (!normalized || !/^-?\d+(\.\d+)?$/.test(normalized)) return null;
+      const amount = Number(normalized);
+      return Number.isFinite(amount) && amount >= 0 ? amount : null;
+    }
+
+    function autoMap(headers, aliases) {
+      const normalized = headers.map((header) => header.toLowerCase().replace(/[^a-z0-9]/g, ""));
+      for (const alias of aliases) {
+        const index = normalized.indexOf(alias);
+        if (index >= 0) return headers[index];
+      }
+      return "";
+    }
+
+    function fieldSelect(id, label, selected, required) {
+      const options = [`<option value="">${required ? "Select column" : "Not provided"}</option>`]
+        .concat(sourceHeaders.map((header) => `<option value="${escapeHtml(header)}"${header === selected ? " selected" : ""}>${escapeHtml(header)}</option>`));
+      return `<label for="${id}">${label}${required ? " *" : ""}<select id="${id}">${options.join("")}</select></label>`;
+    }
+
+    function showMessage(message, type = "") {
+      $("import-message").textContent = message;
+      $("import-message").className = `import-message${type ? ` ${type}` : ""}`;
+    }
+
+    function resetWorkspace() {
+      importedRows = [];
+      analysisRows = [];
+      sourceHeaders = [];
+      pendingCsvRows = [];
+      dataSource = "";
+      importStats = { total: 0, accepted: 0, invalid: 0, duplicates: 0, missing: 0 };
+      hasCategory = false;
+      analysisComplete = false;
+      $("mapping").innerHTML = "";
+      $("mapping").classList.remove("visible");
+      $("analysis-controls").hidden = true;
+      $("file-input").value = "";
+      $("file-name").textContent = "No file selected";
+      $("clear-button").disabled = true;
+      $("export-features").disabled = true;
+      $("app-status").textContent = "No data loaded";
+      $("app-status").classList.remove("ready");
+      $("data-disclosure").innerHTML = "<strong>No dataset loaded.</strong> Import an authorized CSV or load the generated sample dataset to explore the workflow.";
+      renderEmpty();
+    }
+
+    function renderEmpty() {
+      $("metric-grid").innerHTML = [
+        ["Transactions", "—"], ["Customers", "—"], ["Gross revenue", "—"], ["90-day churn rate", "—"]
+      ].map(([label, value]) => `<article class="card metric"><div class="metric-label">${label}</div><div class="metric-value">${value}</div><div class="metric-detail">Import actual transaction data</div></article>`).join("");
+      $("quality-list").innerHTML = '<div class="empty">Import a CSV to inspect its data quality.</div>';
+      $("cohort-status").textContent = "Awaiting data";
+      $("cohort-description").textContent = "Requires a cutoff date with a complete 90-day follow-up window.";
+      $("retention-chart").innerHTML = '<div class="empty">Retention metrics will appear after analyzing an eligible customer cohort.</div>';
+      $("overview-table").innerHTML = '<div class="empty">No customer records loaded.</div>';
+      $("features-table").innerHTML = '<div class="empty">Customer features will be created from imported transactions.</div>';
+      $("model-results").innerHTML = '<div class="empty">A real model will be fitted only after importing sufficient labeled customer data.</div>';
+      $("sales-chart").innerHTML = '<div class="empty">Import transaction data to view observed weekly sales.</div>';
+      $("category-table").innerHTML = '<div class="empty">Category analysis requires a mapped category column.</div>';
+      $("weekly-table").innerHTML = '<div class="empty">No sales data loaded.</div>';
+    }
+
+    function updateMapping() {
+      const customer = autoMap(sourceHeaders, ["customerid", "customer", "userid", "clientid"]);
+      const date = autoMap(sourceHeaders, ["transactiondate", "orderdate", "date", "purchasedate"]);
+      const amount = autoMap(sourceHeaders, ["amount", "transactionamount", "revenue", "sales", "spend", "total"]);
+      const category = autoMap(sourceHeaders, ["category", "productcategory", "servicecategory", "product"]);
+      const transactionId = autoMap(sourceHeaders, ["transactionid", "orderid", "invoiceid", "receiptid"]);
+      $("mapping").innerHTML = fieldSelect("map-customer", "Customer ID", customer, true)
+        + fieldSelect("map-date", "Transaction date", date, true)
+        + fieldSelect("map-amount", "Amount", amount, true)
+        + fieldSelect("map-category", "Category", category, false)
+        + fieldSelect("map-transaction-id", "Transaction ID", transactionId, false);
+      $("mapping").classList.add("visible");
+      $("analysis-controls").hidden = false;
+      $("clear-button").disabled = false;
+      $("file-name").textContent = `${$("file-input").files[0].name} · ${sourceHeaders.length} columns`;
+      showMessage("Confirm the column mapping, then analyze. The file is processed locally in your browser.", "");
+    }
+
+    function importMappedRows() {
+      const customerColumn = $("map-customer").value;
+      const dateColumn = $("map-date").value;
+      const amountColumn = $("map-amount").value;
+      const categoryColumn = $("map-category").value;
+      const transactionIdColumn = $("map-transaction-id").value;
+      if (!customerColumn || !dateColumn || !amountColumn) {
+        showMessage("Choose a customer ID, transaction date, and amount column before analysis.", "error");
+        return;
+      }
+      const indices = [customerColumn, dateColumn, amountColumn, categoryColumn, transactionIdColumn].map((column) => column ? sourceHeaders.indexOf(column) : -1);
+      const accepted = [];
+      const seen = new Set();
+      let invalid = 0;
+      let duplicates = 0;
+      let missing = 0;
+      for (const cells of pendingCsvRows) {
+        const [customerIndex, dateIndex, amountIndex, categoryIndex, transactionIdIndex] = indices;
+        const customerId = cells[customerIndex].trim();
+        const date = parseDate(cells[dateIndex]);
+        const amount = parseAmount(cells[amountIndex]);
+        const category = categoryIndex >= 0 ? cells[categoryIndex].trim() : "";
+        const transactionId = transactionIdIndex >= 0 ? cells[transactionIdIndex].trim() : "";
+        if (!customerId) { missing += 1; invalid += 1; continue; }
+        if (!date || amount === null) { invalid += 1; continue; }
+        if (transactionIdIndex >= 0 && !transactionId) { invalid += 1; continue; }
+        const record = { customerId, date, amount, category, transactionId };
+        if (transactionId) {
+          if (seen.has(transactionId)) { duplicates += 1; continue; }
+          seen.add(transactionId);
+        }
+        accepted.push(record);
+      }
+      if (!accepted.length) {
+        showMessage("No valid transactions were found. Check the mapped columns, date format, and non-negative numeric amounts.", "error");
+        return;
+      }
+      importedRows = accepted.sort((a, b) => a.date - b.date);
+      dataSource = "imported";
+      hasCategory = categoryColumn !== "";
+      importStats = { total: pendingCsvRows.length, accepted: accepted.length, invalid, duplicates, missing };
+      analysisComplete = false;
+      setDefaultCutoff();
+      $("app-status").textContent = `${formatNumber(accepted.length)} transactions loaded`;
+      $("app-status").classList.add("ready");
+      $("data-disclosure").innerHTML = "<strong>Your CSV data is loaded.</strong> Results below are calculated from the file in this browser session; the data is not uploaded or saved. Clear it to remove the records.";
+      showMessage(`Loaded ${formatNumber(accepted.length)} valid transactions; excluded ${formatNumber(invalid)} invalid rows and ${formatNumber(duplicates)} duplicate transaction IDs. Choose a cutoff date and analyze.`, "success");
+      renderDatasetSummary();
+      $("export-features").disabled = true;
+    }
+
+    function setDefaultCutoff() {
+      const last = importedRows[importedRows.length - 1].date;
+      const first = importedRows[0].date;
+      const cutoff = addDays(last, -FOLLOWUP_DAYS);
+      const minDate = addDays(first, LOOKBACK_DAYS);
+      const effectiveCutoff = cutoff < minDate ? minDate : cutoff;
+      $("cutoff-date").value = dateString(effectiveCutoff);
+      $("cutoff-date").min = dateString(minDate);
+      $("cutoff-date").max = dateString(effectiveCutoff);
+    }
+
+    function renderDatasetSummary() {
+      const customers = new Set(importedRows.map((row) => row.customerId)).size;
+      const revenue = importedRows.reduce((sum, row) => sum + row.amount, 0);
+      const dates = `${dateString(importedRows[0].date)} to ${dateString(importedRows[importedRows.length - 1].date)}`;
+      $("metric-grid").innerHTML = [
+        ["Transactions", formatNumber(importedRows.length), dates],
+        ["Customers", formatNumber(customers), "Unique customer IDs"],
+        ["Gross revenue", formatMoney(revenue), "Sum of valid amounts"],
+        ["90-day churn rate", "—", "Run cohort analysis"]
+      ].map(([label, value, detail]) => `<article class="card metric"><div class="metric-label">${label}</div><div class="metric-value">${value}</div><div class="metric-detail">${detail}</div></article>`).join("");
+
+      $("quality-list").innerHTML = [
+        ["Raw rows parsed", formatNumber(importStats.total)],
+        ["Valid transactions", formatNumber(importStats.accepted)],
+        ["Excluded invalid rows", `${formatNumber(importStats.invalid)} (${formatNumber(importStats.missing)} missing customer)`],
+        ["Duplicate IDs removed", formatNumber(importStats.duplicates)],
+        ["Date span", dates]
+      ].map(([label, val]) => `<div class="quality-row"><span>${label}</span><strong>${escapeHtml(val)}</strong></div>`).join("");
+
+      renderDemand();
+    }
+
+    function runAnalysis() {
+      if (!importedRows.length) return;
+      const cutoffDate = parseDate($("cutoff-date").value);
+      if (!cutoffDate) {
+        showMessage("Select a valid churn cohort cutoff date.", "error");
+        return;
+      }
+      const lookbackStart = addDays(cutoffDate, -LOOKBACK_DAYS);
+      const maxObservedDate = importedRows[importedRows.length - 1].date;
+      const followupEnd = addDays(cutoffDate, FOLLOWUP_DAYS);
+      const hasFullFollowup = maxObservedDate >= followupEnd;
+
+      const byCustomer = new Map();
+      for (const row of importedRows) {
+        if (!byCustomer.has(row.customerId)) byCustomer.set(row.customerId, []);
+        byCustomer.get(row.customerId).push(row);
+      }
+
+      const cohort = [];
+      for (const [customerId, txns] of byCustomer.entries()) {
+        const preTxns = txns.filter((t) => t.date >= lookbackStart && t.date <= cutoffDate);
+        if (!preTxns.length) continue;
+        preTxns.sort((a, b) => a.date - b.date);
+        const lastPreDate = preTxns[preTxns.length - 1].date;
+        const recencyDays = Math.max(0, Math.round((cutoffDate - lastPreDate) / DAY_MS));
+        const frequency90d = preTxns.length;
+        const monetary90d = preTxns.reduce((s, t) => s + t.amount, 0);
+
+        let churn90d = null;
+        if (hasFullFollowup) {
+          const postTxns = txns.filter((t) => t.date > cutoffDate && t.date <= followupEnd);
+          churn90d = postTxns.length === 0 ? 1 : 0;
+        }
+        cohort.push({
+          customerId,
+          recencyDays,
+          frequency90d,
+          monetary90d,
+          churn90d,
+          prob: null
+        });
+      }
+
+      fitLogisticModel(cohort);
+      analysisRows = cohort;
+      analysisComplete = true;
+      $("export-features").disabled = cohort.length === 0;
+
+      const labeled = cohort.filter((r) => r.churn90d !== null);
+      const churnCount = labeled.filter((r) => r.churn90d === 1).length;
+      const retainedCount = labeled.length - churnCount;
+      const churnRate = labeled.length ? `${formatNumber((churnCount / labeled.length) * 100, 1)}%` : "N/A";
+      const revenue = importedRows.reduce((sum, row) => sum + row.amount, 0);
+
+      $("metric-grid").innerHTML = [
+        ["Transactions", formatNumber(importedRows.length), `${dateString(importedRows[0].date)} to ${dateString(maxObservedDate)}`],
+        ["Cohort customers", formatNumber(cohort.length), `Active ${dateString(lookbackStart)} to ${dateString(cutoffDate)}`],
+        ["Gross revenue", formatMoney(revenue), "Sum of valid amounts"],
+        ["90-day churn rate", churnRate, hasFullFollowup ? `${churnCount} churned / ${labeled.length} observed` : "Cutoff lacks 90d follow-up"]
+      ].map(([label, value, detail]) => `<article class="card metric"><div class="metric-label">${label}</div><div class="metric-value">${value}</div><div class="metric-detail">${detail}</div></article>`).join("");
+
+      $("cohort-status").textContent = hasFullFollowup ? `Cutoff ${dateString(cutoffDate)}` : "Incomplete follow-up";
+      $("cohort-status").className = `status${hasFullFollowup ? " ready" : ""}`;
+      $("cohort-description").textContent = hasFullFollowup
+        ? `Observed outcomes through ${dateString(followupEnd)} for ${formatNumber(labeled.length)} eligible customers.`
+        : `Max transaction date (${dateString(maxObservedDate)}) is before 90-day follow-up end (${dateString(followupEnd)}); labels omitted.`;
+
+      renderRetentionChart(retainedCount, churnCount, hasFullFollowup);
+      renderOverviewTable();
+      renderFeaturesTable();
+      showMessage(`Analyzed ${formatNumber(cohort.length)} cohort customers around cutoff ${dateString(cutoffDate)}.`, "success");
+    }
+
+    function fitLogisticModel(cohort) {
+      const labeled = cohort.filter((r) => r.churn90d !== null);
+      if (labeled.length < 10 || new Set(labeled.map((r) => r.churn90d)).size < 2) {
+        $("model-results").innerHTML = '<div class="empty">Need at least 10 labeled customers with both outcomes to fit logistic regression.</div>';
+        return;
+      }
+
+      const features = labeled.map((r) => [r.recencyDays, r.frequency90d, Math.log1p(r.monetary90d)]);
+      const means = [0, 1, 2].map((j) => features.reduce((s, f) => s + f[j], 0) / features.length);
+      const stds = [0, 1, 2].map((j) => {
+        const v = features.reduce((s, f) => s + (f[j] - means[j]) ** 2, 0) / features.length;
+        return Math.sqrt(v) || 1;
+      });
+      const X = features.map((f) => f.map((val, j) => (val - means[j]) / stds[j]));
+      const y = labeled.map((r) => r.churn90d);
+
+      const sigmoid = (z) => 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, z))));
+      let w = [0, 0, 0];
+      let b = 0;
+      const lr = 0.1;
+      const reg = 0.05;
+      for (let iter = 0; iter < 400; iter += 1) {
+        let gw = [0, 0, 0];
+        let gb = 0;
+        for (let i = 0; i < X.length; i += 1) {
+          const p = sigmoid(w[0] * X[i][0] + w[1] * X[i][1] + w[2] * X[i][2] + b);
+          const err = p - y[i];
+          gw[0] += err * X[i][0];
+          gw[1] += err * X[i][1];
+          gw[2] += err * X[i][2];
+          gb += err;
+        }
+        const n = X.length;
+        w = w.map((wj, j) => wj - lr * (gw[j] / n + reg * wj));
+        b -= lr * (gb / n);
+      }
+
+      let correct = 0;
+      for (let i = 0; i < labeled.length; i += 1) {
+        const p = sigmoid(w[0] * X[i][0] + w[1] * X[i][1] + w[2] * X[i][2] + b);
+        labeled[i].prob = p;
+        if ((p >= 0.5 ? 1 : 0) === y[i]) correct += 1;
+      }
+      for (const row of cohort) {
+        if (row.prob === null) {
+          const raw = [row.recencyDays, row.frequency90d, Math.log1p(row.monetary90d)];
+          const z = raw.reduce((acc, val, j) => acc + w[j] * ((val - means[j]) / stds[j]), b);
+          row.prob = sigmoid(z);
+        }
+      }
+
+      const acc = `${formatNumber((correct / labeled.length) * 100, 1)}%`;
+      $("model-results").innerHTML = [
+        ["Training rows", formatNumber(labeled.length)],
+        ["In-sample accuracy (@0.5)", acc],
+        ["Std. weight: Recency", formatNumber(w[0], 3)],
+        ["Std. weight: Frequency", formatNumber(w[1], 3)],
+        ["Std. weight: Log spend", formatNumber(w[2], 3)]
+      ].map(([k, v]) => `<div class="quality-row"><span>${k}</span><strong>${v}</strong></div>`).join("");
+    }
+
+    function renderRetentionChart(retained, churned, hasFullFollowup) {
+      if (!hasFullFollowup) {
+        $("retention-chart").innerHTML = '<div class="empty">Select an earlier cutoff date so a full 90-day post-cutoff window exists in the data.</div>';
+        return;
+      }
+      const maxVal = Math.max(retained, churned, 1);
+      const retW = Math.round((retained / maxVal) * 280);
+      const chuW = Math.round((churned / maxVal) * 280);
+      $("retention-chart").innerHTML = `
+        <svg viewBox="0 0 420 110" role="img" aria-label="Retained versus churned customer counts">
+          <text x="0" y="34" fill="#58645d" font-size="11">Retained</text>
+          <rect x="82" y="20" width="${retW}" height="20" rx="4" fill="#376d57"></rect>
+          <text x="${88 + retW}" y="34" fill="#202a27" font-size="11">${formatNumber(retained)}</text>
+          <text x="0" y="74" fill="#58645d" font-size="11">Churned</text>
+          <rect x="82" y="60" width="${chuW}" height="20" rx="4" fill="#a6503e"></rect>
+          <text x="${88 + chuW}" y="74" fill="#202a27" font-size="11">${formatNumber(churned)}</text>
+        </svg>`;
+    }
+
+    function renderOverviewTable() {
+      const search = ($("overview-search").value || "").trim().toLowerCase();
+      const filter = $("overview-label").value;
+      const rows = analysisRows.filter((r) => {
+        if (search && !r.customerId.toLowerCase().includes(search)) return false;
+        if (filter === "churn") return r.churn90d === 1;
+        if (filter === "retained") return r.churn90d === 0;
+        if (filter === "unknown") return r.churn90d === null;
+        return true;
+      });
+      if (!rows.length) {
+        $("overview-table").innerHTML = '<div class="empty">No matching customers in the current cohort.</div>';
+        return;
+      }
+      const body = rows.slice(0, 100).map((r) => {
+        const badge = r.churn90d === 1
+          ? '<span class="badge churn">Churned</span>'
+          : r.churn90d === 0
+            ? '<span class="badge retained">Retained</span>'
+            : '<span class="badge">Unlabeled</span>';
+        const prob = r.prob === null ? "—" : `${formatNumber(r.prob * 100, 1)}%`;
+        return `<tr><td>${escapeHtml(r.customerId)}</td><td>${r.recencyDays}d</td><td>${r.frequency90d}</td><td>${formatMoney(r.monetary90d)}</td><td>${badge}</td><td>${prob}</td></tr>`;
+      }).join("");
+      $("overview-table").innerHTML = `<table><thead><tr><th>Customer</th><th>Recency</th><th>Freq (90d)</th><th>Spend (90d)</th><th>Outcome</th><th>Est. churn</th></tr></thead><tbody>${body}</tbody></table>`;
+    }
+
+    function renderFeaturesTable() {
+      if (!analysisRows.length) {
+        $("features-table").innerHTML = '<div class="empty">Run cohort analysis to view engineered customer features.</div>';
+        return;
+      }
+      const body = analysisRows.slice(0, 100).map((r) => `<tr>
+        <td>${escapeHtml(r.customerId)}</td>
+        <td>${r.recencyDays}</td>
+        <td>${r.frequency90d}</td>
+        <td>${r.monetary90d.toFixed(2)}</td>
+        <td>${r.churn90d === null ? "" : r.churn90d}</td>
+        <td>${r.prob === null ? "" : r.prob.toFixed(4)}</td>
+      </tr>`).join("");
+      $("features-table").innerHTML = `<table><thead><tr>${FEATURE_COLUMNS.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+
+    function weekKey(date) {
+      const d = new Date(date.getTime());
+      const day = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() - day + 1);
+      return dateString(d);
+    }
+
+    function renderDemand() {
+      if (!importedRows.length) return;
+      const weeks = new Map();
+      const cats = new Map();
+      for (const row of importedRows) {
+        const wk = weekKey(row.date);
+        weeks.set(wk, (weeks.get(wk) || 0) + row.amount);
+        if (hasCategory) {
+          const cat = row.category || "Uncategorized";
+          cats.set(cat, (cats.get(cat) || 0) + row.amount);
+        }
+      }
+      const weekEntries = Array.from(weeks.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+      const maxRev = Math.max(...weekEntries.map(([, v]) => v), 1);
+      const barW = Math.max(10, Math.min(36, Math.floor(420 / Math.max(weekEntries.length, 1)) - 4));
+      const bars = weekEntries.map(([wk, val], idx) => {
+        const h = Math.round((val / maxRev) * 110);
+        const x = 10 + idx * (barW + 4);
+        const y = 125 - h;
+        return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="3" fill="#73977c"><title>${wk}: ${formatMoney(val)}</title></rect>`;
+      }).join("");
+      const svgW = Math.max(300, 20 + weekEntries.length * (barW + 4));
+      $("sales-chart").innerHTML = `<svg viewBox="0 0 ${svgW} 135" role="img" aria-label="Weekly revenue chart">${bars}</svg>`;
+
+      $("weekly-table").innerHTML = `<table><thead><tr><th>Week starting</th><th>Revenue</th></tr></thead><tbody>${
+        weekEntries.map(([wk, val]) => `<tr><td>${wk}</td><td>${formatMoney(val)}</td></tr>`).join("")
+      }</tbody></table>`;
+
+      if (!hasCategory) {
+        $("category-table").innerHTML = '<div class="empty">No category column mapped in this CSV.</div>';
+      } else {
+        const catEntries = Array.from(cats.entries()).sort((a, b) => b[1] - a[1]);
+        $("category-table").innerHTML = `<table><thead><tr><th>Category</th><th>Revenue</th></tr></thead><tbody>${
+          catEntries.map(([cat, val]) => `<tr><td>${escapeHtml(cat)}</td><td>${formatMoney(val)}</td></tr>`).join("")
+        }</tbody></table>`;
+      }
+    }
+
+    function exportFeaturesCsv() {
+      if (!analysisRows.length) return;
+      const lines = [FEATURE_COLUMNS.join(",")];
+      for (const r of analysisRows) {
+        const cells = [
+          `"${String(r.customerId).replaceAll('"', '""')}"`,
+          r.recencyDays,
+          r.frequency90d,
+          r.monetary90d.toFixed(2),
+          r.churn90d === null ? "" : r.churn90d,
+          r.prob === null ? "" : r.prob.toFixed(4)
+        ];
+        lines.push(cells.join(","));
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "petal_form_customer_features.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadTemplate() {
+      const csv = "transaction_id,customer_id,transaction_date,amount,category\nTXN-1001,CUST-01,2026-06-01,1450.00,Skincare\n";
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "petal_form_template.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function loadSampleData() {
+      const sampleCsv = [
+        "transaction_id,customer_id,transaction_date,amount,category",
+        "T1,C01,2026-04-05,1800,Skincare",
+        "T2,C01,2026-05-12,2100,Wellness",
+        "T3,C01,2026-08-20,1950,Skincare",
+        "T4,C02,2026-04-18,950,Haircare",
+        "T5,C02,2026-05-02,1200,Haircare",
+        "T6,C03,2026-04-10,3200,Wellness",
+        "T7,C03,2026-07-28,2800,Skincare",
+        "T8,C04,2026-04-25,750,Skincare",
+        "T9,C05,2026-05-05,1600,Wellness",
+        "T10,C05,2026-08-15,1750,Wellness",
+        "T11,C06,2026-05-10,1100,Haircare",
+        "T12,C07,2026-04-22,2400,Skincare",
+        "T13,C07,2026-08-05,2250,Skincare",
+        "T14,C08,2026-05-14,890,Wellness",
+        "T15,C09,2026-04-30,1900,Haircare",
+        "T16,C09,2026-08-10,2050,Haircare",
+        "T17,C10,2026-05-01,1350,Skincare",
+        "T18,C11,2026-04-15,1500,Wellness",
+        "T19,C11,2026-08-01,1550,Wellness",
+        "T20,C12,2026-05-20,980,Haircare"
+      ].join("\n");
+      const parsed = parseCsv(sampleCsv);
+      sourceHeaders = parsed.headers;
+      pendingCsvRows = parsed.rows;
+      importedRows = parsed.rows.map((r) => ({
+        transactionId: r[0],
+        customerId: r[1],
+        date: parseDate(r[2]),
+        amount: parseAmount(r[3]),
+        category: r[4]
+      })).sort((a, b) => a.date - b.date);
+      dataSource = "sample";
+      hasCategory = true;
+      importStats = { total: parsed.rows.length, accepted: parsed.rows.length, invalid: 0, duplicates: 0, missing: 0 };
+      setDefaultCutoff();
+      $("analysis-controls").hidden = false;
+      $("clear-button").disabled = false;
+      $("app-status").textContent = `${formatNumber(importedRows.length)} sample rows`;
+      $("app-status").classList.add("ready");
+      $("data-disclosure").innerHTML = "<strong>Sample data is loaded.</strong> Generated example records are available to explore the workflow. They are not real customer or company results. Import your authorized transaction data to replace them.";
+      renderDatasetSummary();
+      runAnalysis();
+    }
+
+    document.querySelectorAll(".nav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const view = btn.dataset.view;
+        document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${view}`));
+      });
+    });
+
+    $("file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = parseCsv(String(reader.result || ""));
+          sourceHeaders = parsed.headers;
+          pendingCsvRows = parsed.rows;
+          updateMapping();
+        } catch (err) {
+          showMessage(err.message || "Could not parse CSV.", "error");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    $("mapping").addEventListener("change", () => {
+      if (pendingCsvRows.length) importMappedRows();
+    });
+    $("analyze-button").addEventListener("click", () => {
+      if (pendingCsvRows.length && $("map-customer").value) importMappedRows();
+      runAnalysis();
+    });
+    $("clear-button").addEventListener("click", resetWorkspace);
+    $("sample-button").addEventListener("click", loadSampleData);
+    $("template-button").addEventListener("click", downloadTemplate);
+    $("export-features").addEventListener("click", exportFeaturesCsv);
+    $("overview-search").addEventListener("input", renderOverviewTable);
+    $("overview-label").addEventListener("change", renderOverviewTable);
+
+    renderEmpty();
+    loadSampleData();
+  <\/script>
+</body>
+</html>
